@@ -50,7 +50,7 @@ public class SubView3 extends VerticalLayout implements ISubView {
 ```
 // registering views
 ISubNavigator subNavigator = new SubNavigator(ui, path1View); // path1View - root view
-subNavigator.addView(path1View, path2View);
+subNavigator.addView(path1View, path2View); // path2View contained in path1View
 subNavigator.addView(path2View, path3View);
 subNavigator.addView(path1View, path4View);
 subNavigator.addView(path4View, path5View);
