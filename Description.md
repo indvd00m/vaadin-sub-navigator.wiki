@@ -56,7 +56,7 @@ subNavigator.addView(path1View, path4View);
 subNavigator.addView(path4View, path5View);
 ```
 
-**Ситуация 1** - пользователь в первый раз перешёл по ссылке в приложение. Для каждого объекта от корневого до последнего (`path1`, `path2`, `path3`) SubNavigator поочерёдно вызовет методы `build()` (для `ISubView`) и `setSelectedView(ISubView view)` (для `ISubContainer`), начиная с корневого:
+**Situation 1** - a user for the first time passed the link to the application. For each object from the root to the last (`path1`,` path2`, `path3`) SubNavigator will invoke methods `build()` (for `ISubView`) and `setSelectedView (ISubView view)` (for `ISubContainer`), starting from the root:
 ```
 // navigating to #!/path1/path2/path3
 path1View.build()
@@ -66,7 +66,7 @@ path2View.setSelectedView(path3View)
 path3View.build()
 ```
 
-**Ситуация 2** - пользователь с адреса `#!/path1/path2/path3` переходит на адрес `#!/path1/path4/path5`. Для объектов по относительным адресам `path3` и `path2` SubNavigator вызовет методы `clean()` и `deselectView(ISubView view)`, затем для `path4` и `path5` - `build()` и `setSelectedView(ISubView view)`:
+**Situation 2** - user from the address `#!/path1/path2/path3` moves to address `#!/path1/path4/path5`. For objects with relative path `path3` and `path2` SubNavigator call methods `clean()` and `deselectView(ISubView view)`, then for objects with path `path4` and` path5` call methods `build()` and `setSelectedView(ISubView view ) `:
 ```
 // navigating from #!/path1/path2/path3 to #!/path1/path4/path5
 path3View.clean()
