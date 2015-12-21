@@ -75,3 +75,12 @@ public interface ISubErrorContainer extends ISubContainer {
 Метод `createErrorView(String viewPath, String errorPath);` будет вызван, если `SubNavigator` не смог найти по введённому пользователем адресу никаких данных. Если например пользователь перешел по несуществующему пути `#!/path1/path9/path12` и `path1` реализует `ISubErrorContainer`, у него будет вызван метод `createErrorView("error", "path1/path9/path12");`. Здесь "error" это относительный путь для вывода созданного объекта `ISubView`, т.е. он будет находится по адресу `#!/path1/error`.
 
 Метод `createErrorView(String viewPath, Throwable t);` будет вызван, если при переходе пользователя была выброшена ошибка при построении дерева.
+
+### Заголовок приложения
+Для вывода иерархического заголовка страницы (например "Page1 - Inner Page2 - Inner Page3") можно унаследоваться от интерфейса [ISubTitled](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubTitled.java):
+```
+public interface ISubTitled {
+	String getRelativeTitle();
+}
+```
+Для того чтобы включить эту возможность, используйте метод `ISubNavigator.setEnabledSubTitles(true)`.
