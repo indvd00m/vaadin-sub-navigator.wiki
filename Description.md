@@ -66,7 +66,7 @@ path2View.setSelectedView(path3View)
 path3View.build()
 ```
 
-**Situation 2** - user from the address `#!/path1/path2/path3` moves to address `#!/path1/path4/path5`. For objects with relative path `path3` and `path2` SubNavigator call methods `clean()` and `deselectView(ISubView view)`, then for objects with path `path4` and` path5` call methods `build()` and `setSelectedView(ISubView view ) `:
+**Situation 2** - user from the address `#!/path1/path2/path3` navigates to address `#!/path1/path4/path5`. For objects with relative path `path3` and `path2` SubNavigator call methods `clean()` and `deselectView(ISubView view)`, then for objects with path `path4` and` path5` call methods `build()` and `setSelectedView(ISubView view ) `:
 ```
 // navigating from #!/path1/path2/path3 to #!/path1/path4/path5
 path3View.clean()
