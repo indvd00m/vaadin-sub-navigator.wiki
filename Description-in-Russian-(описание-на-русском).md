@@ -59,13 +59,14 @@ path4View.setSelectedView(path5View)
 path5View.build()
 ```
 
-**Динамические контейнеры.** Кроме статической регистрации методом `subNavigator.addView` можно использовать [ISubDynamicContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubDynamicContainer.java):
+### Динамические контейнеры
+Кроме статической регистрации методом `subNavigator.addView` можно использовать [ISubDynamicContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubDynamicContainer.java):
 ```
 public interface ISubDynamicContainer extends ISubContainer {
 	ISubView createView(String viewPathAndParameters);
 }
 ```
-Это контейнер, который может создавать вложенный элемент `ISubView` без его специальной регистрации. Если в предыдущем примере по пути `#!/path1/path2/path3` `path3` это `ISubDynamicContainer`, то после перехода по ссылке `#!/path1/path2/path3/123` у объекта `path3` будет вызван метод `createView("123");`.
+Это контейнер, который может создавать вложенный элемент `ISubView` без его специальной регистрации. Если в предыдущем примере по пути `#!/path1/path2/path3` `path3` это `ISubDynamicContainer`, то после перехода по ссылке `#!/path1/path2/path3/123` у объекта `path3` будет вызван метод `createView("123");`. Динамические контейнеры могут содержать в себе другие динамические контейнеры.
 
 ### Перехват ошибок
 Для перехвата ошибок можно унаследоваться от [ISubErrorContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubErrorContainer.java):
