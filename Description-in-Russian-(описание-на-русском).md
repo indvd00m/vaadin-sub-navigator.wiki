@@ -80,7 +80,7 @@ path5View.build()
 ```
 
 ### Динамические контейнеры
-Кроме статической регистрации методом `subNavigator.addView` можно использовать [ISubDynamicContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubDynamicContainer.java):
+Кроме статической регистрации методом `ISubNavigator.addView` можно использовать [ISubDynamicContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubDynamicContainer.java):
 ```
 public interface ISubDynamicContainer extends ISubContainer {
 	ISubView createView(String viewPathAndParameters);
