@@ -35,25 +35,25 @@ subNavigator.addView(path1View, path4View);
 subNavigator.addView(path4View, path5View);
 ```
 
-**Ситуация 1** - пользователь в первый раз перешёл по ссылке в приложение. Для каждого объекта от корневого до последнего (`path1`, `path2`, `path3`) поочерёдно будут вызваны методы `build()` (для `ISubView`) и `setSelectedView(ISubView view)` (для `ISubContainer`), начиная с корневого:
+**Ситуация 1** - пользователь в первый раз перешёл по ссылке в приложение. Для каждого объекта от корневого до последнего (`path1`, `path2`, `path3`) SubNavigator поочерёдно вызовет методы `build()` (для `ISubView`) и `setSelectedView(ISubView view)` (для `ISubContainer`), начиная с корневого:
 ```
-path1 - build()
-path1 - setSelectedView(path2)
-path2 - build()
-path2 - setSelectedView(path3)
-path3 - build()
+path1View.build()
+path1View.setSelectedView(path2)
+path2View.build()
+path2View.setSelectedView(path3)
+path3View.build()
 ```
 
-**Ситуация 2** - пользователь с адреса `#!/path1/path2/path3` переходит на адрес `#!/path1/path4/path5`. Для объектов по относительным адресам `path3` и `path2` будут вызваны методы `clean()` и `deselectView(ISubView view)`, затем для `path4` и `path5` - `build()` и `setSelectedView(ISubView view)`:
+**Ситуация 2** - пользователь с адреса `#!/path1/path2/path3` переходит на адрес `#!/path1/path4/path5`. Для объектов по относительным адресам `path3` и `path2` SubNavigator вызовет методы `clean()` и `deselectView(ISubView view)`, затем для `path4` и `path5` - `build()` и `setSelectedView(ISubView view)`:
 ```
-path3 - clean()
-path2 - deselectView(path3)
-path2 - clean()
-path1 - deselectView(path2)
-path1 - setSelectedView(path4)
-path4 - build()
-path4 - setSelectedView(path5)
-path5 - build()
+path3View.clean()
+path2View.deselectView(path3)
+path2View.clean()
+path1View.deselectView(path2)
+path1View.setSelectedView(path4)
+path4View.build()
+path4View.setSelectedView(path5)
+path5View.build()
 ```
 
 **Динамические контейнеры.** Кроме статической регистрации методом `subNavigator.addView` можно использовать [ISubDynamicContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubDynamicContainer.java):
