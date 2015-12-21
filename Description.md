@@ -97,7 +97,7 @@ public interface ISubErrorContainer extends ISubContainer {
 	ISubView createErrorView(String viewPath, Throwable t);
 }
 ```
-Method `createErrorView(String viewPath, String errorPath)` will be called if the `SubNavigator` could not find any data at the entered by user address. For example if the user enter a non-existent path `#!/path1/path9/path12` and` path1` implements `ISubErrorContainer`, SubNavigator call `createErrorView("error", "path1 / path9 / path12")` method. "error" is a relative path to display the created object `ISubView`, ie it will be located at the `#!/path1/error`.
+Method `createErrorView(String viewPath, String errorPath)` will be called if the `SubNavigator` could not find any data at the entered by user address. For example if the user enter a non-existent path `#!/path1/path9/path12` and` path1` implements `ISubErrorContainer`, SubNavigator call `createErrorView("error", "path1/path9/path12")` method on `path1` object. "error" is a relative path to display the created object `ISubView`, ie it will be located at the `#!/path1/error`.
 
 ### Page title
 
