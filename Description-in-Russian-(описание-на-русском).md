@@ -24,9 +24,18 @@ public interface ISubContainer extends ISubView {
 	void deselectView(ISubView view);
 }
 ```
-Как видно, `ISubContainer` является контейнером и в общем случае может содержать в себе либо другие `ISubContainer`, либо `ISubView`. Рассмотрим пример, когда по адресу `#!/path1/path2/path3` нужно отобразить какие-то данные. Здесь `path1` и  `path2` - будут наследниками `ISubContainer`, `path3` может быть как `ISubView`, так и `ISubContainer`. Корневой элемент `path1` всегда один и может содержать в себе дерево остальных элементов.
+Как видно, `ISubContainer` является контейнером и в общем случае может содержать в себе либо другие `ISubContainer`, либо `ISubView`. Рассмотрим пример, когда по адресу `#!/path1/path2/path3` нужно отобразить какие-то данные. Здесь `path1` и  `path2` - будут наследниками `ISubContainer`, `path3` может быть как `ISubView`, так и `ISubContainer`. Методом `getRelativePath()` эти объекты определяют свой относительный путь `path1`, `path2`, `path3`. Корневой элемент `path1` всегда один и может содержать в себе дерево остальных элементов. Для примера, `path1` - это может быть наследник `Panel` с элементом `TabSheet`, `path2` - Tab, `path3` - `Label`.
 
-Ситуация 1 - пользователь в первый раз перешёл по ссылке (или набрал адрес) в приложение. Для каждого объекта от корневого до последнего (`path1`, `path2`, `path3`) поочерёдно будет вызваны методы `build()` (для `ISubView`) и `setSelectedView(ISubView view)` (для `ISubContainer`), начиная с корневого:
+**Регистрация объектов.** Для задания дерева объектов в приложении используется метод `addView(ISubContainer container, ISubView view);` интерфейса [ISubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java):
+```
+ISubNavigator subNavigator = new SubNavigator(ui, path1View); // path1View - root view
+subNavigator.addView(path1View, path2View);
+subNavigator.addView(path2View, path3View);
+subNavigator.addView(path1View, path4View);
+subNavigator.addView(path4View, path5View);
+```
+
+**Ситуация 1** - пользователь в первый раз перешёл по ссылке в приложение. Для каждого объекта от корневого до последнего (`path1`, `path2`, `path3`) поочерёдно будет вызваны методы `build()` (для `ISubView`) и `setSelectedView(ISubView view)` (для `ISubContainer`), начиная с корневого:
 ```
 path1 - build()
 path1 - setSelectedView(path2)
@@ -35,7 +44,7 @@ path2 - setSelectedView(path3)
 path3 - build()
 ```
 
-Ситуация 2 - пользователь с адреса `#!/path1/path2/path3` переходит на адрес `#!/path1/path4/path5`. Для объектов по относительным адресам `path3` и `path2` будут вызваны методы `clean()` и `deselectView(ISubView view)`, затем для `path4` и `path5` - `build()` и `setSelectedView(ISubView view)`:
+**Ситуация 2** - пользователь с адреса `#!/path1/path2/path3` переходит на адрес `#!/path1/path4/path5`. Для объектов по относительным адресам `path3` и `path2` будут вызваны методы `clean()` и `deselectView(ISubView view)`, затем для `path4` и `path5` - `build()` и `setSelectedView(ISubView view)`:
 ```
 path3 - clean()
 path2 - deselectView(path3)
@@ -46,3 +55,11 @@ path4 - build()
 path4 - setSelectedView(path5)
 path5 - build()
 ```
+
+**Динамические контейнеры.** Кроме статической регистрации методом `subNavigator.addView` можно использовать [ISubDynamicContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubDynamicContainer.java):
+```
+public interface ISubDynamicContainer extends ISubContainer {
+	ISubView createView(String viewPathAndParameters);
+}
+```
+Это контейнер, который может создавать вложенный элемент `ISubView` без его специальной регистрации. Если в предыдущем примере по пути `#!/path1/path2/path3` `path3` это `ISubDynamicContainer`, то после перехода по ссылке `#!/path1/path2/path3/123` у объекта `path3` будет вызван метод `createView("123");`.
