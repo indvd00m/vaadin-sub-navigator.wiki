@@ -80,23 +80,24 @@ path5View.build()
 ```
 
 ### Динамические контейнеры
-Кроме статической регистрации методом `ISubNavigator.addView` можно использовать [ISubDynamicContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubDynamicContainer.java):
+In addition to the static method of view registration (`ISubNavigator.addView`), you can use  [ISubDynamicContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubDynamicContainer.java):
 ```
 public interface ISubDynamicContainer extends ISubContainer {
 	ISubView createView(String viewPathAndParameters);
 }
 ```
-Это контейнер, который может создавать вложенный элемент `ISubView` без его специальной регистрации. Если в предыдущем примере по пути `#!/path1/path2/path3` `path3` это `ISubDynamicContainer`, то после перехода по ссылке `#!/path1/path2/path3/123` у объекта `path3` будет вызван метод `createView("123")`. Динамические контейнеры могут содержать в себе другие динамические контейнеры.
+This container, which can create a nested `ISubView` without special registration. If in the previous example, the path `#!/path1/path2/path3` `path3` is `ISubDynamicContainer`, navigating to `#!/path1/path2/path3/123` will cause of calling method `createView("123")`. Dynamic containers can contain other dynamic containers.
 
-### Перехват ошибок
-Для перехвата ошибок можно унаследоваться от [ISubErrorContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubErrorContainer.java):
+### Exceptions handling
+
+To catch errors you can implement [ISubErrorContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubErrorContainer.java):
 ```
 public interface ISubErrorContainer extends ISubContainer {
 	ISubView createErrorView(String viewPath, String errorPath);
 	ISubView createErrorView(String viewPath, Throwable t);
 }
 ```
-Метод `createErrorView(String viewPath, String errorPath)` будет вызван, если `SubNavigator` не смог найти по введённому пользователем адресу никаких данных. Если например пользователь перешел по несуществующему пути `#!/path1/path9/path12` и `path1` реализует `ISubErrorContainer`, у него будет вызван метод `createErrorView("error", "path1/path9/path12")`. Здесь "error" это относительный путь для вывода созданного объекта `ISubView`, т.е. он будет находится по адресу `#!/path1/error`.
+Method `createErrorView(String viewPath, String errorPath)` will be called if the `SubNavigator` could not find any data at the entered by user address. For example if the user enter a non-existent path `#!/path1/path9/path12` and` path1` implements `ISubErrorContainer`, SubNavigator call `createErrorView("error", "path1 / path9 / path12")`-method. "error" is a relative path to display the created object `ISubView`, ie it will be located at the `#!/path1/error`.
 
 Метод `createErrorView(String viewPath, Throwable t)` будет вызван, если при переходе пользователя была выброшена ошибка при построении дерева.
 
