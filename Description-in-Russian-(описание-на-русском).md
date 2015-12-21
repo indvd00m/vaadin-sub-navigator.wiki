@@ -40,9 +40,9 @@ subNavigator.addView(path4View, path5View);
 ```
 // navigating to #!/path1/path2/path3
 path1View.build()
-path1View.setSelectedView(path2)
+path1View.setSelectedView(path2View)
 path2View.build()
-path2View.setSelectedView(path3)
+path2View.setSelectedView(path3View)
 path3View.build()
 ```
 
@@ -50,12 +50,12 @@ path3View.build()
 ```
 // navigating from #!/path1/path2/path3 to #!/path1/path4/path5
 path3View.clean()
-path2View.deselectView(path3)
+path2View.deselectView(path3View)
 path2View.clean()
-path1View.deselectView(path2)
-path1View.setSelectedView(path4)
+path1View.deselectView(path2View)
+path1View.setSelectedView(path4View)
 path4View.build()
-path4View.setSelectedView(path5)
+path4View.setSelectedView(path5View)
 path5View.build()
 ```
 
