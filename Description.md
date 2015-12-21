@@ -2,7 +2,7 @@
 
 SubNavigator - is an addon for [Vaadin 7] (https://vaadin.com/) which extends the capabilities of the standard object [Navigator] (https://vaadin.com/book/-/page/advanced.navigator.html) and allows easier to organize a hierarchical multilevel structure of vaadin-application with support of browser bookmarks, navigation history, Forward/Back buttons, etc.
 
-Standard [Navigator] (https://vaadin.com/book/-/page/advanced.navigator.html) allows you to register for a specific View special URI Fragment and when the user accesses the required URL-address Navigator call `enter()` method from the corresponding View. All is well until there is a need to organize a sub-View. [Navigator] (https://vaadin.com/book/-/page/advanced.navigator.html) allows you to pass in `View.enter()` any parameters, ie, can be easy to arrange double hierarchy, /main/view1 and /main/view2 for example. For large investments it will require additional action.
+Standard [Navigator] (https://vaadin.com/book/-/page/advanced.navigator.html) allows you to register for a specific View special URI Fragment and when the user accesses the required URL-address Navigator call `enter()` method from the corresponding View. All is well until there is a need to organize a sub-View. [Navigator] (https://vaadin.com/book/-/page/advanced.navigator.html) allows you to pass in `View.enter()` any parameters, ie, it can be easy to arrange two-level hierarchy, /main/view1 and /main/view2 for example. For large investments it will require additional action.
 
 [SubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java) allows you to explicitly specify a hierarchy of objects, and when the user moves from one address (URI Fragment'a, to be precise) to another SubNavigator will notify the appropriate objects on the need to clean/refresh the data in that prioritization as they are in the hierarchy.
 
@@ -24,7 +24,7 @@ public interface ISubContainer extends ISubView {
 	void deselectView(ISubView view);
 }
 ```
-As you can see, `ISubContainer` is a container, and generally can contain any other` ISubContainer`, or `ISubView`. Consider an example where the address `#!/path1/path2/path3` need to display some data. Here `path1` and `path2` - are heirs `ISubContainer`, `path3` can be either `ISubView` or `ISubContainer`. The method `getRelativePath()` of these objects determine their relative path `path1`, `path2`, `path3`. `path1` is a root element which contains other elements. For example, `path1` - it could be `Panel` element with nested `TabSheet`, `path2` - Tab, `path3` - `VerticalLayout`. An example of the implementation of the element at `path3`:
+As you can see, `ISubContainer` is a container, and generally can contain any other` ISubContainer`, or `ISubView`. Let's look in situation where you will need to display some data at address `#!/path1/path2/path3`. Here `path1` and `path2` - are heirs `ISubContainer`, `path3` can be either `ISubView` or `ISubContainer`. The method `getRelativePath()` of these objects determine their relative path `path1`, `path2`, `path3`. `path1` is a root element which contains other elements. For example, `path1` - it could be `Panel` element with nested `TabSheet`, `path2` - Tab, `path3` - `VerticalLayout`. An example of the implementation of the element at `path3`:
 ```
 public class SubView3 extends VerticalLayout implements ISubView {
 
@@ -46,7 +46,7 @@ public class SubView3 extends VerticalLayout implements ISubView {
 }
 ```
 
-**Views registering.** To define the object tree in the application it can be used `addView (ISubContainer container, ISubView view)` method from [ISubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java) interface:
+**Views registering.** To define the object tree in the application it can be used `addView(ISubContainer container, ISubView view)` method from [ISubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java) interface:
 ```
 // registering views
 ISubNavigator subNavigator = new SubNavigator(ui, path1View); // path1View - root view
@@ -56,7 +56,7 @@ subNavigator.addView(path1View, path4View);
 subNavigator.addView(path4View, path5View);
 ```
 
-**Situation 1** - a user for the first time passed the link to the application. For each object from the root to the last (`path1`,` path2`, `path3`) SubNavigator will invoke methods `build()` (for `ISubView`) and `setSelectedView (ISubView view)` (for `ISubContainer`), starting from the root:
+**Situation 1** - a user for the first time passed the link to the application. For each object from the root to the last (`path1`,` path2`, `path3`) SubNavigator will invoke methods `build()` (for `ISubView`) and `setSelectedView(ISubView view)` (for `ISubContainer`), starting from the root:
 ```
 // navigating to #!/path1/path2/path3
 path1View.build()
@@ -86,7 +86,7 @@ public interface ISubDynamicContainer extends ISubContainer {
 	ISubView createView(String viewPathAndParameters);
 }
 ```
-This container, which can create a nested `ISubView` without special registration. If in the previous example, the path `#!/path1/path2/path3` `path3` is `ISubDynamicContainer`, navigating to `#!/path1/path2/path3/123` will cause of calling method `createView("123")`. Dynamic containers can contain other dynamic containers.
+This container can create a nested `ISubView` without special registration. In the previous example, if `path3` is `ISubDynamicContainer` in the path `#!/path1/path2/path3`, navigating to `#!/path1/path2/path3/123` will cause of calling method `createView("123")` in `path3` object. Dynamic containers can contain other dynamic containers.
 
 ### Exceptions handling
 
