@@ -2,13 +2,47 @@
 
 SubNavigator - это аддон для [Vaadin 7](https://vaadin.com/), расширяющий возможности стандартного объекта [Navigator](https://vaadin.com/book/-/page/advanced.navigator.html) и позволяющий легче организовать иерархическую многоуровневую структуру vaadin-приложения и подружить его с закладками браузера, историей, навигацией Вперёд/Назад, и т.д.
 
-### Проблема
-
 Стандартный [Navigator](https://vaadin.com/book/-/page/advanced.navigator.html) позволяет регистрировать объекты View на определенный URI Fragment и при обращении пользователя к необходимому URL-адресу вызывать enter()-метод у соответствующего View. Всё хорошо, пока не появляется необходимость организовать вложенные View. [Navigator](https://vaadin.com/book/-/page/advanced.navigator.html) позволяет передать в View.enter() какие-то параметры, т.е. можно несложно организовать двойную иерархию, скажем /main/view1 и /main/view2. Для большей вложенности потребуются дополнительные действия.
-
-### Решение
 
 [SubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java) позволяет явно указать иерархию объектов и при переходе пользователя с одного адреса (URI Fragment'а, если точнее) на другой уведомлять соответствующие объекты о необходимости очистить/обновить данные в той очерёдности, в какой они находятся в иерархии.
 
 ### Описание
 
+Два основных интерфейса в [SubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java) - это [ISubView](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubView.java) и [ISubContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubContainer.java).
+
+```
+public interface ISubView extends Component {
+	String getRelativePath();
+	void clean();
+	void build();
+}
+```
+```
+public interface ISubContainer extends ISubView {
+	ISubView getSelectedView();
+	void setSelectedView(ISubView view);
+	void deselectView(ISubView view);
+}
+```
+Как видно, `ISubContainer` является контейнером и в общем случае может содержать в себе либо другие `ISubContainer`, либо `ISubView`. Рассмотрим пример, когда по адресу `#!/path1/path2/path3` нужно отобразить какие-то данные. Здесь `path1` и  `path2` - будут наследниками `ISubContainer`, `path3` может быть как `ISubView`, так и `ISubContainer`. Корневой элемент `path1` всегда один и может содержать в себе дерево остальных элементов.
+
+Ситуация 1 - пользователь в первый раз перешёл по ссылке (или набрал адрес) в приложение. Для каждого объекта от корневого до последнего (`path1`, `path2`, `path3`) поочерёдно будет вызваны методы `build()` (для `ISubView`) и `setSelectedView(ISubView view)` (для `ISubContainer`), начиная с корневого:
+```
+path1 - build()
+path1 - setSelectedView(path2)
+path2 - build()
+path2 - setSelectedView(path3)
+path3 - build()
+```
+
+Ситуация 2 - пользователь с адреса `#!/path1/path2/path3` переходит на адрес `#!/path1/path4/path5`. Для объектов по относительным адресам `path3` и `path2` будут вызваны методы `clean()` и `deselectView(ISubView view)`, затем для `path4` и `path5` - `build()` и `setSelectedView(ISubView view)`:
+```
+path3 - clean()
+path2 - deselectView(path3)
+path2 - clean()
+path1 - deselectView(path2)
+path1 - setSelectedView(path4)
+path4 - build()
+path4 - setSelectedView(path5)
+path5 - build()
+```
