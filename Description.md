@@ -79,7 +79,7 @@ path4View.setSelectedView(path5View)
 path5View.build()
 ```
 
-### Динамические контейнеры
+### Dynamic containers
 In addition to the static method of view registration (`ISubNavigator.addView`), you can use  [ISubDynamicContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubDynamicContainer.java):
 ```
 public interface ISubDynamicContainer extends ISubContainer {
@@ -99,11 +99,8 @@ public interface ISubErrorContainer extends ISubContainer {
 ```
 Method `createErrorView(String viewPath, String errorPath)` will be called if the `SubNavigator` could not find any data at the entered by user address. For example if the user enter a non-existent path `#!/path1/path9/path12` and` path1` implements `ISubErrorContainer`, SubNavigator call `createErrorView("error", "path1 / path9 / path12")`-method. "error" is a relative path to display the created object `ISubView`, ie it will be located at the `#!/path1/error`.
 
-Метод `createErrorView(String viewPath, Throwable t)` будет вызван, если при переходе пользователя была выброшена ошибка при построении дерева.
-Method `createErrorView(String viewPath, Throwable t)` will be called if application throw error in tree build phase.
-
 ### Page title
-Для вывода иерархического заголовка страницы (например "Page1 - Inner Page2 - Inner Page3") можно унаследоваться от интерфейса [ISubTitled](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubTitled.java):
+
 To display hierarchical page title (eg "Page1 - Inner Page2 - Inner Page3") you can implement interface [ISubTitled](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubTitled.java):
 ```
 public interface ISubTitled {
