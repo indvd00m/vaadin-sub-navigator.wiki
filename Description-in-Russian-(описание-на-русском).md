@@ -35,7 +35,7 @@ subNavigator.addView(path1View, path4View);
 subNavigator.addView(path4View, path5View);
 ```
 
-**Ситуация 1** - пользователь в первый раз перешёл по ссылке в приложение. Для каждого объекта от корневого до последнего (`path1`, `path2`, `path3`) поочерёдно будет вызваны методы `build()` (для `ISubView`) и `setSelectedView(ISubView view)` (для `ISubContainer`), начиная с корневого:
+**Ситуация 1** - пользователь в первый раз перешёл по ссылке в приложение. Для каждого объекта от корневого до последнего (`path1`, `path2`, `path3`) поочерёдно будут вызваны методы `build()` (для `ISubView`) и `setSelectedView(ISubView view)` (для `ISubContainer`), начиная с корневого:
 ```
 path1 - build()
 path1 - setSelectedView(path2)
