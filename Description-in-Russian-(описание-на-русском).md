@@ -63,3 +63,15 @@ public interface ISubDynamicContainer extends ISubContainer {
 }
 ```
 Это контейнер, который может создавать вложенный элемент `ISubView` без его специальной регистрации. Если в предыдущем примере по пути `#!/path1/path2/path3` `path3` это `ISubDynamicContainer`, то после перехода по ссылке `#!/path1/path2/path3/123` у объекта `path3` будет вызван метод `createView("123");`.
+
+### Перехват ошибок
+Для перехвата ошибок можно унаследоваться от [ISubErrorContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubErrorContainer.java):
+```
+public interface ISubErrorContainer extends ISubContainer {
+	ISubView createErrorView(String viewPath, String errorPath);
+	ISubView createErrorView(String viewPath, Throwable t);
+}
+```
+Метод `createErrorView(String viewPath, String errorPath);` будет вызван, если `SubNavigator` не смог найти по введённому пользователем адресу никаких данных. Если например пользователь перешел по несуществующему пути `#!/path1/path9/path12` и `path1` реализует `ISubErrorContainer`, у него будет вызван метод `createErrorView("error", "path1/path9/path12");`. Здесь "error" это относительный путь для вывода созданного объекта `ISubView`, т.е. он будет находится по адресу `#!/path1/error`.
+
+Метод `createErrorView(String viewPath, Throwable t);` будет вызван, если при переходе пользователя была выброшена ошибка при построении дерева.
