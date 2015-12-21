@@ -6,9 +6,9 @@ Standard [Navigator] (https://vaadin.com/book/-/page/advanced.navigator.html) al
 
 [SubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java) allows you to explicitly specify a hierarchy of objects, and when the user moves from one address (URI Fragment'a, to be precise) to another SubNavigator will notify the appropriate objects on the need to clean/refresh the data in that prioritization as they are in the hierarchy.
 
-### Описание
+### Description
 
-Два основных интерфейса в [SubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java) - это [ISubView](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubView.java) и [ISubContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubContainer.java).
+Two basic inetrfaces in [SubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java) - is a [ISubView](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubView.java) and [ISubContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubContainer.java).
 
 ```
 public interface ISubView extends Component {
@@ -24,7 +24,7 @@ public interface ISubContainer extends ISubView {
 	void deselectView(ISubView view);
 }
 ```
-Как видно, `ISubContainer` является контейнером и в общем случае может содержать в себе либо другие `ISubContainer`, либо `ISubView`. Рассмотрим пример, когда по адресу `#!/path1/path2/path3` нужно отобразить какие-то данные. Здесь `path1` и  `path2` - будут наследниками `ISubContainer`, `path3` может быть как `ISubView`, так и `ISubContainer`. Методом `getRelativePath()` эти объекты определяют свой относительный путь `path1`, `path2`, `path3`. Корневой элемент `path1` всегда один и содержит в себе дерево остальных элементов. Для примера, `path1` - это может быть наследник `Panel` с элементом `TabSheet`, `path2` - Tab, `path3` - `VerticalLayout`. Пример реализации элемента по адресу `path3`:
+As you can see, `ISubContainer` is a container, and generally can contain any other` ISubContainer`, or `ISubView`. Consider an example where the address `#!/path1/path2/path3` need to display some data. Here `path1` and `path2` - are heirs `ISubContainer`, `path3` can be either `ISubView` or `ISubContainer`. The method `getRelativePath()` of these objects determine their relative path `path1`, `path2`, `path3`. `path1` is a root element which contains other elements. For example, `path1` - it could be `Panel` element with nested `TabSheet`, `path2` - Tab, `path3` - `VerticalLayout`. An example of the implementation of the element at `path3`:
 ```
 public class SubView3 extends VerticalLayout implements ISubView {
 
@@ -46,7 +46,7 @@ public class SubView3 extends VerticalLayout implements ISubView {
 }
 ```
 
-**Регистрация объектов.** Для задания дерева объектов в приложении используется метод `addView(ISubContainer container, ISubView view)` интерфейса [ISubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java):
+**Views registering.** To define the object tree in the application it can be used `addView (ISubContainer container, ISubView view)`-method from [ISubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java) interface:
 ```
 // registering views
 ISubNavigator subNavigator = new SubNavigator(ui, path1View); // path1View - root view
