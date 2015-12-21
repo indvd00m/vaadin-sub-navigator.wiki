@@ -28,6 +28,7 @@ public interface ISubContainer extends ISubView {
 
 **Регистрация объектов.** Для задания дерева объектов в приложении используется метод `addView(ISubContainer container, ISubView view);` интерфейса [ISubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java):
 ```
+// registering views
 ISubNavigator subNavigator = new SubNavigator(ui, path1View); // path1View - root view
 subNavigator.addView(path1View, path2View);
 subNavigator.addView(path2View, path3View);
@@ -37,6 +38,7 @@ subNavigator.addView(path4View, path5View);
 
 **Ситуация 1** - пользователь в первый раз перешёл по ссылке в приложение. Для каждого объекта от корневого до последнего (`path1`, `path2`, `path3`) SubNavigator поочерёдно вызовет методы `build()` (для `ISubView`) и `setSelectedView(ISubView view)` (для `ISubContainer`), начиная с корневого:
 ```
+// navigating to #!/path1/path2/path3
 path1View.build()
 path1View.setSelectedView(path2)
 path2View.build()
@@ -46,6 +48,7 @@ path3View.build()
 
 **Ситуация 2** - пользователь с адреса `#!/path1/path2/path3` переходит на адрес `#!/path1/path4/path5`. Для объектов по относительным адресам `path3` и `path2` SubNavigator вызовет методы `clean()` и `deselectView(ISubView view)`, затем для `path4` и `path5` - `build()` и `setSelectedView(ISubView view)`:
 ```
+// navigating from #!/path1/path2/path3 to #!/path1/path4/path5
 path3View.clean()
 path2View.deselectView(path3)
 path2View.clean()
