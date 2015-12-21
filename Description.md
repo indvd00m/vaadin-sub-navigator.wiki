@@ -2,7 +2,7 @@
 
 SubNavigator - is an addon for [Vaadin 7] (https://vaadin.com/), extends the capabilities of the standard object [Navigator] (https://vaadin.com/book/-/page/advanced.navigator.html) and allows easier to organize a hierarchical multilevel structure of vaadin-application with support of browser bookmarks, navigation history, Forward/Back buttons, etc.
 
-Standard [Navigator] (https://vaadin.com/book/-/page/advanced.navigator.html) allows you to register for a specific View object URI Fragment and when the user accesses the required URL-address Navigator call `enter()`-method from the corresponding View. All is well until there is a need to organize a sub-View. [Navigator] (https://vaadin.com/book/-/page/advanced.navigator.html) allows you to pass in `View.enter()` any parameters, ie, can be easy to arrange double hierarchy, /main/view1 and /main/view2 for example. For large investments it will require additional action.
+Standard [Navigator] (https://vaadin.com/book/-/page/advanced.navigator.html) allows you to register for a specific View object URI Fragment and when the user accesses the required URL-address Navigator call `enter()` method from the corresponding View. All is well until there is a need to organize a sub-View. [Navigator] (https://vaadin.com/book/-/page/advanced.navigator.html) allows you to pass in `View.enter()` any parameters, ie, can be easy to arrange double hierarchy, /main/view1 and /main/view2 for example. For large investments it will require additional action.
 
 [SubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java) allows you to explicitly specify a hierarchy of objects, and when the user moves from one address (URI Fragment'a, to be precise) to another SubNavigator will notify the appropriate objects on the need to clean/refresh the data in that prioritization as they are in the hierarchy.
 
@@ -46,7 +46,7 @@ public class SubView3 extends VerticalLayout implements ISubView {
 }
 ```
 
-**Views registering.** To define the object tree in the application it can be used `addView (ISubContainer container, ISubView view)`-method from [ISubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java) interface:
+**Views registering.** To define the object tree in the application it can be used `addView (ISubContainer container, ISubView view)` method from [ISubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java) interface:
 ```
 // registering views
 ISubNavigator subNavigator = new SubNavigator(ui, path1View); // path1View - root view
@@ -97,7 +97,7 @@ public interface ISubErrorContainer extends ISubContainer {
 	ISubView createErrorView(String viewPath, Throwable t);
 }
 ```
-Method `createErrorView(String viewPath, String errorPath)` will be called if the `SubNavigator` could not find any data at the entered by user address. For example if the user enter a non-existent path `#!/path1/path9/path12` and` path1` implements `ISubErrorContainer`, SubNavigator call `createErrorView("error", "path1 / path9 / path12")`-method. "error" is a relative path to display the created object `ISubView`, ie it will be located at the `#!/path1/error`.
+Method `createErrorView(String viewPath, String errorPath)` will be called if the `SubNavigator` could not find any data at the entered by user address. For example if the user enter a non-existent path `#!/path1/path9/path12` and` path1` implements `ISubErrorContainer`, SubNavigator call `createErrorView("error", "path1 / path9 / path12")` method. "error" is a relative path to display the created object `ISubView`, ie it will be located at the `#!/path1/error`.
 
 ### Page title
 
@@ -107,4 +107,4 @@ public interface ISubTitled {
 	String getRelativeTitle();
 }
 ```
-To enable this feature, use the `ISubNavigator.setEnabledSubTitles (true)`-method.
+To enable this feature, use the `ISubNavigator.setEnabledSubTitles (true)` method.
