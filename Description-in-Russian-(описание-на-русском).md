@@ -46,6 +46,43 @@ public class SubView3 extends VerticalLayout implements ISubView {
 }
 ```
 
+Пример реализации контейнера по относительному пути `path2`:
+```
+public class SimpleSubContainer2 extends VerticalLayout implements ISubContainer {
+
+	@Override
+	public String getRelativePath() {
+		return "path2";
+	}
+
+	@Override
+	public void clean() {
+		removeAllComponents();
+	}
+
+	@Override
+	public void build() {
+		((MyUI) getUI()).getSubNavigator().addView(this, new SubView3());
+	}
+
+	@Override
+	public ISubView getSelectedView() {
+		return (ISubView) getComponent(0);
+	}
+
+	@Override
+	public void setSelectedView(ISubView view) {
+		addComponent(view);
+	}
+
+	@Override
+	public void deselectView(ISubView view) {
+		removeComponent(view);
+	}
+
+}
+```
+
 **Регистрация объектов.** Для задания дерева объектов в приложении используется метод `addView(ISubContainer container, ISubView view)` интерфейса [ISubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java):
 ```
 // registering views
@@ -88,6 +125,104 @@ public interface ISubDynamicContainer extends ISubContainer {
 ```
 Это контейнер, который может создавать вложенный элемент `ISubView` без его специальной регистрации. Если в предыдущем примере по пути `#!/path1/path2/path3` `path3` это `ISubDynamicContainer`, то после перехода по ссылке `#!/path1/path2/path3/123` у объекта `path3` будет вызван метод `createView("123")`. Динамические контейнеры могут содержать в себе другие динамические контейнеры.
 
+Пример реализации динамического контейнера, который может создавать вложенные `Window`:
+```
+public class DynamicContainer1 extends VerticalLayout implements ISubDynamicContainer, ISubTitled, CloseListener {
+
+	protected ISubNavigator subNavigator;
+	SimpleView selectedView;
+	DynamicContainer1 thisView = this;
+
+	Label info;
+	TextField id;
+	Button button;
+
+	@Override
+	public ISubView createView(String viewPathAndParameters) {
+		if (!viewPathAndParameters.matches("\\d+"))
+			return null;
+		SimpleView view = new SimpleView(viewPathAndParameters);
+		return view;
+	}
+
+	@Override
+	public ISubView getSelectedView() {
+		return selectedView;
+	}
+
+	@Override
+	public void setSelectedView(ISubView view) {
+		selectedView = (SimpleView) view;
+		Window window = new Window();
+		window.setModal(true);
+		window.setWidth(300, Unit.PIXELS);
+		window.setHeight(500, Unit.PIXELS);
+		window.setContent(selectedView);
+		window.setCaption("Dynamically created window");
+		window.addCloseListener(this);
+		getUI().addWindow(window);
+	}
+
+	@Override
+	public void deselectView(ISubView view) {
+		Window window = (Window) selectedView.getParent();
+		window.removeCloseListener(this);
+		window.close();
+		selectedView = null;
+	}
+
+	@Override
+	public void windowClose(CloseEvent e) {
+		selectedView = null;
+		subNavigator.notifySelectedChangeDirected(this);
+	}
+
+	@Override
+	public void clean() {
+		removeAllComponents();
+	}
+
+	@Override
+	public String getRelativePath() {
+		return "dynamic-container";
+	}
+
+	@Override
+	public void build() {
+		subNavigator = ((SubNavigatorUI) getUI()).getSubNavigator();
+
+		setSizeUndefined();
+		setSpacing(true);
+		setMargin(true);
+
+		info = new Label("This is dynamic container");
+		addComponent(info);
+
+		id = new TextField("Enter object id");
+		id.setValue("123");
+		id.setImmediate(true);
+		addComponent(id);
+
+		button = new Button("Click to open object");
+		button.addClickListener(new ClickListener() {
+
+			@Override
+			public void buttonClick(ClickEvent event) {
+				String sId = id.getValue().replaceAll("\\s+", "");
+				subNavigator.navigateTo(thisView, sId);
+			}
+		});
+		addComponent(button);
+	}
+
+	@Override
+	public String getRelativeTitle() {
+		return "Dynamic Container";
+	}
+
+}
+```
+
 ### Перехват ошибок
 Для перехвата ошибок можно унаследоваться от [ISubErrorContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubErrorContainer.java):
 ```
@@ -99,6 +234,19 @@ public interface ISubErrorContainer extends ISubContainer {
 Метод `createErrorView(String viewPath, String errorPath)` будет вызван, если `SubNavigator` не смог найти по введённому пользователем адресу никаких данных. Если например пользователь перешел по несуществующему пути `#!/path1/path9/path12` и `path1` реализует `ISubErrorContainer`, у него будет вызван метод `createErrorView("error", "path1/path9/path12")`. Здесь "error" это относительный путь для вывода созданного объекта `ISubView`, т.е. он будет находится по адресу `#!/path1/error`.
 
 Метод `createErrorView(String viewPath, Throwable t)` будет вызван, если при переходе пользователя была выброшена ошибка при построении дерева.
+
+Пример отображения пользователю информации в случае ошибок:
+```
+	@Override
+	public ISubView createErrorView(String viewPath, String errorPath) {
+		return new ErrorView(viewPath, errorPath);
+	}
+
+	@Override
+	public ISubView createErrorView(String viewPath, Throwable t) {
+		return new ErrorView(viewPath, t);
+	}
+```
 
 ### Заголовок приложения
 Для вывода иерархического заголовка страницы (например "Page1 - Inner Page2 - Inner Page3") можно унаследоваться от интерфейса [ISubTitled](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubTitled.java):
