@@ -10,14 +10,14 @@ SubNavigator - это server-side аддон для [Vaadin 7](https://vaadin.co
 
 Два основных интерфейса в [SubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java) - это [ISubView](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubView.java) и [ISubContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubContainer.java).
 
-```
+```java
 public interface ISubView extends Component {
 	String getRelativePath();
 	void clean();
 	void build();
 }
 ```
-```
+```java
 public interface ISubContainer extends ISubView {
 	ISubView getSelectedView();
 	void setSelectedView(ISubView view);
@@ -25,7 +25,7 @@ public interface ISubContainer extends ISubView {
 }
 ```
 Как видно, `ISubContainer` является контейнером и в общем случае может содержать в себе либо другие `ISubContainer`, либо `ISubView`. Рассмотрим пример, когда по адресу `#!/path1/path2/path3` нужно отобразить какие-то данные. Здесь `path1` и  `path2` - будут наследниками `ISubContainer`, `path3` может быть как `ISubView`, так и `ISubContainer`. Методом `getRelativePath()` эти объекты определяют свой относительный путь `path1`, `path2`, `path3`. Корневой элемент `path1` всегда один и содержит в себе дерево остальных элементов. Для примера, `path1` - это может быть наследник `Panel` с элементом `TabSheet`, `path2` - Tab, `path3` - `VerticalLayout`. Пример реализации элемента по адресу `path3`:
-```
+```java
 public class SubView3 extends VerticalLayout implements ISubView {
 
 	@Override
@@ -47,7 +47,7 @@ public class SubView3 extends VerticalLayout implements ISubView {
 ```
 
 Пример реализации контейнера по относительному пути `path2`:
-```
+```java
 public class SimpleSubContainer2 extends VerticalLayout implements ISubContainer {
 
 	@Override
@@ -84,7 +84,7 @@ public class SimpleSubContainer2 extends VerticalLayout implements ISubContainer
 ```
 
 **Регистрация объектов.** Для задания дерева объектов в приложении используется метод `addView(ISubContainer container, ISubView view)` интерфейса [ISubNavigator](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/ISubNavigator.java):
-```
+```java
 // registering views
 ISubNavigator subNavigator = new SubNavigator(ui, path1View); // path1View - root view
 subNavigator.addView(path1View, path2View); // path2View contained in path1View
@@ -94,7 +94,7 @@ subNavigator.addView(path4View, path5View);
 ```
 
 **Ситуация 1** - пользователь в первый раз перешёл по ссылке в приложение. Для каждого объекта от корневого до последнего (`path1`, `path2`, `path3`) SubNavigator поочерёдно вызовет методы `build()` (для `ISubView`) и `setSelectedView(ISubView view)` (для `ISubContainer`), начиная с корневого:
-```
+```java
 // navigating to #!/path1/path2/path3
 path1View.build()
 path1View.setSelectedView(path2View)
@@ -104,7 +104,7 @@ path3View.build()
 ```
 
 **Ситуация 2** - пользователь с адреса `#!/path1/path2/path3` переходит на адрес `#!/path1/path4/path5`. Для объектов по относительным адресам `path3` и `path2` SubNavigator вызовет методы `clean()` и `deselectView(ISubView view)`, затем для `path4` и `path5` - `build()` и `setSelectedView(ISubView view)`:
-```
+```java
 // navigating from #!/path1/path2/path3 to #!/path1/path4/path5
 path3View.clean()
 path2View.deselectView(path3View)
@@ -118,7 +118,7 @@ path5View.build()
 
 ### Динамические контейнеры
 Кроме статической регистрации методом `ISubNavigator.addView` можно использовать [ISubDynamicContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubDynamicContainer.java):
-```
+```java
 public interface ISubDynamicContainer extends ISubContainer {
 	ISubView createView(String viewPathAndParameters);
 }
@@ -126,7 +126,7 @@ public interface ISubDynamicContainer extends ISubContainer {
 Это контейнер, который может создавать вложенный элемент `ISubView` без его специальной регистрации. Если в предыдущем примере по пути `#!/path1/path2/path3` `path3` это `ISubDynamicContainer`, то после перехода по ссылке `#!/path1/path2/path3/123` у объекта `path3` будет вызван метод `createView("123")`. Динамические контейнеры могут содержать в себе другие динамические контейнеры.
 
 Пример реализации динамического контейнера, который может создавать вложенные `Window`:
-```
+```java
 public class DynamicContainer1 extends VerticalLayout implements ISubDynamicContainer, ISubTitled, CloseListener {
 
 	protected ISubNavigator subNavigator;
@@ -225,7 +225,7 @@ public class DynamicContainer1 extends VerticalLayout implements ISubDynamicCont
 
 ### Перехват ошибок
 Для перехвата ошибок можно унаследоваться от [ISubErrorContainer](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubErrorContainer.java):
-```
+```java
 public interface ISubErrorContainer extends ISubContainer {
 	ISubView createErrorView(String viewPath, String errorPath);
 	ISubView createErrorView(String viewPath, Throwable t);
@@ -236,7 +236,7 @@ public interface ISubErrorContainer extends ISubContainer {
 Метод `createErrorView(String viewPath, Throwable t)` будет вызван, если при переходе пользователя была выброшена ошибка при построении дерева.
 
 Пример отображения пользователю информации в случае ошибок:
-```
+```java
 	@Override
 	public ISubView createErrorView(String viewPath, String errorPath) {
 		return new ErrorView(viewPath, errorPath);
@@ -250,7 +250,7 @@ public interface ISubErrorContainer extends ISubContainer {
 
 ### Заголовок приложения
 Для вывода иерархического заголовка страницы (например "Page1 - Inner Page2 - Inner Page3") можно унаследоваться от интерфейса [ISubTitled](https://github.com/indvd00m/vaadin-sub-navigator/blob/master/sub-navigator-api/src/main/java/com/indvd00m/vaadin/navigator/api/view/ISubTitled.java):
-```
+```java
 public interface ISubTitled {
 	String getRelativeTitle();
 }
